@@ -1,5 +1,7 @@
 # Snake Game
 
+![Screenshot](./screenshot.png)
+
 Rules:
 
 - eat apples
