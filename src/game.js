@@ -22,7 +22,7 @@ export default class Game {
    * In milliseconds
    * @type {number}
    */
-  stepDuration = 250;
+  stepDuration = 400;
 
   elapsed = 0;
 
