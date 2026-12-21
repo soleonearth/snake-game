@@ -1,3 +1,7 @@
+import Vec2 from "./vec2.js";
+
+/** @typedef {"up" | "right" | "down" | "left"} Direction */
+
 export default class Game {
   /** @type {number} */
   size = 600;
@@ -10,6 +14,14 @@ export default class Game {
   /** @type {CanvasRenderingContext2D} */
   ctx;
 
+  /** @type {Vec2} */
+  food;
+
+  snake = [new Vec2(0, 0)];
+
+  /** @type {Direction} */
+  direction = "right";
+
   /** @param {HTMLCanvasElement} canvas */
   constructor(canvas) {
     /** @type {CanvasRenderingContext2D} */
@@ -19,6 +31,7 @@ export default class Game {
   }
 
   start() {
+    this.#addRandomFood();
     this.#setupLoop();
   }
 
@@ -28,6 +41,32 @@ export default class Game {
       requestAnimationFrame(_loop);
     };
     requestAnimationFrame(_loop);
+  }
+
+  /**
+   * @param {Vec2} pos
+   * @returns {boolean}
+   */
+  #isInSnake(pos) {
+    for (const part of this.snake) {
+      if (pos.eql(part)) return true;
+    }
+    return false;
+  }
+
+  #addRandomFood() {
+    /** @type {Vec2[]} */
+    const availableCells = [];
+    for (let x = 0; x < this.cellsCount; x++) {
+      for (let y = 0; y < this.cellsCount; y++) {
+        const pos = new Vec2(x, y);
+        if (!this.#isInSnake(pos)) availableCells.push(pos);
+      }
+    }
+    if (availableCells.length === 0) return false;
+    this.food =
+      availableCells[Math.floor(Math.random() * availableCells.length)];
+    return true;
   }
 
   loop() {
@@ -45,7 +84,6 @@ export default class Game {
     const ctx = this.ctx;
 
     ctx.fillStyle = "black";
-    console.log("yo");
     for (let i = 1; i < this.cellsCount; i++) {
       ctx.fillRect(
         0,
@@ -62,5 +100,22 @@ export default class Game {
         this.size,
       );
     }
+    const foodPos = this.#cellPosition(this.food);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "black";
+    const fontSize = (this.size / this.cellsCount) * 0.7;
+    ctx.font = `${fontSize}px Arial`;
+    ctx.fillText("🍏", foodPos.x, foodPos.y);
+    console.log(this.food, foodPos);
+  }
+
+  /**
+   * @param {Vec2} cell
+   * @returns {Vec2}
+   */
+  #cellPosition(cell) {
+    const mapping = (c) => ((c + 0.5) / this.cellsCount) * this.size;
+    return new Vec2(mapping(cell.x), mapping(cell.y));
   }
 }
