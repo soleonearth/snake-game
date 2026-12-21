@@ -2,6 +2,8 @@
 
 ![Screenshot](./screenshot.png)
 
+A simple snake game made in HTML, CSS & JS, using the HTML canvas to render the game.
+
 Rules:
 
 - eat apples
@@ -26,3 +28,7 @@ npx serve -p 8000
 ```
 
 and visit [localhost:8000](http://localhost:8000)
+
+## AI Disclosure
+
+No AI Used (0%)
