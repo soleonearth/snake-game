@@ -1,6 +1,6 @@
-import Vec2 from "./vec2.js";
+import Vec2, { oppositeDir } from "./vec2.js";
 
-/** @typedef {"up" | "right" | "down" | "left"} Direction */
+/** @import { Direction } from "./vec2.js" */
 
 export default class Game {
   /** @type {number} */
@@ -15,18 +15,32 @@ export default class Game {
   ctx;
 
   /** @type {Vec2} */
-  food;
+  foodPosition;
 
-  snake = [
-    new Vec2(Math.floor(this.cellsCount / 2), Math.floor(this.cellsCount / 2)),
-    new Vec2(
-      Math.floor(this.cellsCount / 2) - 1,
-      Math.floor(this.cellsCount / 2),
-    ),
-  ];
+  /**
+   * In milliseconds
+   * @type {number}
+   */
+  stepDuration = 250;
+
+  elapsed = 0;
+
+  /** @type {Vec2[]} */
+  snake;
 
   /** @type {Direction} */
-  direction = "right";
+  snakeHeadDirection;
+  /** @type {Direction} */
+  snakeBodyDirection;
+
+  onWin = () => {
+    alert("You won! Restarting ...");
+    this.reset();
+  };
+  onLose = () => {
+    alert("You lost! Restarting ...");
+    this.reset();
+  };
 
   /** @param {HTMLCanvasElement} canvas */
   constructor(canvas) {
@@ -34,16 +48,44 @@ export default class Game {
     const ctx = canvas.getContext("2d");
     this.canvas = canvas;
     this.ctx = ctx;
+    this.#init();
+    this.#attachEventListeners();
+  }
+
+  reset() {
+    this.#init();
+  }
+
+  #init() {
+    this.elapsed = 0;
+
+    this.snake = [
+      new Vec2(
+        Math.floor(this.cellsCount / 2),
+        Math.floor(this.cellsCount / 2),
+      ),
+      new Vec2(
+        Math.floor(this.cellsCount / 2) - 1,
+        Math.floor(this.cellsCount / 2),
+      ),
+    ];
+
+    this.snakeHeadDirection = "right";
+    this.snakeBodyDirection = "right";
+
+    this.#addRandomFood();
   }
 
   start() {
-    this.#addRandomFood();
     this.#setupLoop();
   }
 
   #setupLoop() {
-    const _loop = () => {
-      this.loop();
+    let lastTime;
+    const _loop = (t) => {
+      const dt = lastTime ? t - lastTime : 0;
+      this.loop(dt);
+      lastTime = t;
       requestAnimationFrame(_loop);
     };
     requestAnimationFrame(_loop);
@@ -54,10 +96,7 @@ export default class Game {
    * @returns {boolean}
    */
   #isInSnake(pos) {
-    for (const part of this.snake) {
-      if (pos.eql(part)) return true;
-    }
-    return false;
+    return this.snake.some((part) => part.eql(pos));
   }
 
   #addRandomFood() {
@@ -70,12 +109,20 @@ export default class Game {
       }
     }
     if (availableCells.length === 0) return false;
-    this.food =
+    this.foodPosition =
       availableCells[Math.floor(Math.random() * availableCells.length)];
     return true;
   }
 
-  loop() {
+  /**
+   * @param {number} dt
+   */
+  loop(dt) {
+    this.elapsed += dt;
+    if (this.elapsed > this.stepDuration) {
+      this.#step();
+      this.elapsed = 0;
+    }
     const ctx = this.ctx;
     const canvas = this.canvas;
 
@@ -114,7 +161,7 @@ export default class Game {
     const ctx = this.ctx;
     for (let i = 0; i < this.snake.length; i++) {
       const part = this.snake[i];
-      ctx.fillStyle = i === 0 ? "black" : "#1e1e1e";
+      ctx.fillStyle = i === 0 ? "black" : "#6e6e6e";
       ctx.fillRect(
         (part.x / this.cellsCount) * this.size,
         (part.y / this.cellsCount) * this.size,
@@ -126,7 +173,7 @@ export default class Game {
 
   #renderFood() {
     const ctx = this.ctx;
-    const foodPos = this.#cellPosition(this.food);
+    const foodPos = this.#cellPosition(this.foodPosition);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "black";
@@ -142,5 +189,56 @@ export default class Game {
   #cellPosition(cell) {
     const mapping = (c) => ((c + 0.5) / this.cellsCount) * this.size;
     return new Vec2(mapping(cell.x), mapping(cell.y));
+  }
+
+  #step() {
+    this.snakeBodyDirection = this.snakeHeadDirection;
+    const dirVec = Vec2.fromDirection(this.snakeHeadDirection);
+    const newPos = this.snake[0].add(dirVec);
+    if (
+      this.#isInSnake(newPos) &&
+      !newPos.eql(this.snake[this.snake.length - 1])
+    ) {
+      this.onLose();
+      return;
+    }
+    if (
+      newPos.x < 0 ||
+      newPos.x >= this.cellsCount ||
+      newPos.y < 0 ||
+      newPos.y >= this.cellsCount
+    ) {
+      this.onLose();
+      return;
+    }
+    this.snake.unshift(newPos);
+    if (newPos.eql(this.foodPosition)) {
+      if (!this.#addRandomFood()) {
+        this.onWin();
+      }
+      return;
+    }
+    this.snake.pop();
+  }
+
+  #attachEventListeners() {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "w" || e.key === "ArrowUp") {
+        this.#setHeadDirection("up");
+      } else if (e.key === "d" || e.key === "ArrowRight") {
+        this.#setHeadDirection("right");
+      } else if (e.key === "s" || e.key === "ArrowDown") {
+        this.#setHeadDirection("down");
+      } else if (e.key === "a" || e.key === "ArrowLeft") {
+        this.#setHeadDirection("left");
+      }
+    });
+  }
+
+  /** @param {Direction} dir */
+  #setHeadDirection(dir) {
+    const oppBodyDir = oppositeDir(this.snakeBodyDirection);
+    if (dir === oppBodyDir) return;
+    this.snakeHeadDirection = dir;
   }
 }
