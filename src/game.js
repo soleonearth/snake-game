@@ -6,7 +6,7 @@ export default class Game {
   /** @type {number} */
   size = 600;
   /** @type {number} */
-  cellsCount = 10;
+  cellsCount = 11;
   /** @type {number} */
   cellBorder = 2;
   /** @type {HTMLCanvasElement} */
@@ -17,7 +17,13 @@ export default class Game {
   /** @type {Vec2} */
   food;
 
-  snake = [new Vec2(0, 0)];
+  snake = [
+    new Vec2(Math.floor(this.cellsCount / 2), Math.floor(this.cellsCount / 2)),
+    new Vec2(
+      Math.floor(this.cellsCount / 2) - 1,
+      Math.floor(this.cellsCount / 2),
+    ),
+  ];
 
   /** @type {Direction} */
   direction = "right";
@@ -100,6 +106,26 @@ export default class Game {
         this.size,
       );
     }
+    this.#renderSnake();
+    this.#renderFood();
+  }
+
+  #renderSnake() {
+    const ctx = this.ctx;
+    for (let i = 0; i < this.snake.length; i++) {
+      const part = this.snake[i];
+      ctx.fillStyle = i === 0 ? "black" : "#1e1e1e";
+      ctx.fillRect(
+        (part.x / this.cellsCount) * this.size,
+        (part.y / this.cellsCount) * this.size,
+        this.size / this.cellsCount,
+        this.size / this.cellsCount,
+      );
+    }
+  }
+
+  #renderFood() {
+    const ctx = this.ctx;
     const foodPos = this.#cellPosition(this.food);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
