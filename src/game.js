@@ -174,9 +174,13 @@ export default class Game {
 
   #drawSnake() {
     const ctx = this.ctx;
+    const getShade = (index, total) => {
+      const lightness = 25 + (index / (total - 1)) * 40;
+      return `hsl(0, 0%, ${lightness}%)`;
+    };
     for (let i = 0; i < this.snake.length; i++) {
       const part = this.snake[i];
-      ctx.fillStyle = i === 0 ? "black" : "#6e6e6e";
+      ctx.fillStyle = i === 0 ? "black" : getShade(i, this.snake.length + 3);
       ctx.fillRect(
         (part.x / this.cellsCount) * this.size,
         (part.y / this.cellsCount) * this.size,
