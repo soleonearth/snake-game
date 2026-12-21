@@ -1,0 +1,22 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100vw;
+  height: 100dvh;
+  background-color: gray;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+#snake-game-canvas {
+  width: min(600px, 90vw, 90vh);
+  aspect-ratio: 1 / 1;
+  background-color: white;
+}
