@@ -6,7 +6,7 @@ export default class Game {
   /** @type {number} */
   size = 600;
   /** @type {number} */
-  cellsCount = 11;
+  cellsCount = 10;
   /** @type {number} */
   cellBorder = 2;
   /** @type {HTMLCanvasElement} */
