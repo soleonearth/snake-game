@@ -107,7 +107,6 @@ export default class Game {
     const fontSize = (this.size / this.cellsCount) * 0.7;
     ctx.font = `${fontSize}px Arial`;
     ctx.fillText("🍏", foodPos.x, foodPos.y);
-    console.log(this.food, foodPos);
   }
 
   /**
