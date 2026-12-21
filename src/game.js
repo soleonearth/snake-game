@@ -1,4 +1,4 @@
-import Vec2, { oppositeDir } from "./vec2.js";
+import Vec2, { dirToIndex, oppositeDir } from "./vec2.js";
 
 /** @import { Direction } from "./vec2.js" */
 
@@ -184,6 +184,16 @@ export default class Game {
         this.size / this.cellsCount,
       );
     }
+
+    const head = this.snake[0];
+    const headPos = this.#cellPosition(head);
+    ctx.save();
+    ctx.translate(headPos.x, headPos.y);
+    ctx.rotate((dirToIndex(this.snakeHeadDirection) * Math.PI) / 2);
+    ctx.fillStyle = "red";
+    ctx.fillRect(-25, -20, 15, 10);
+    ctx.fillRect(10, -20, 15, 10);
+    ctx.restore();
   }
 
   #drawFoods() {

@@ -65,3 +65,20 @@ export function oppositeDir(dir) {
       return "right";
   }
 }
+
+/**
+ * @param {Direction} dir
+ * @returns {number}
+ */
+export function dirToIndex(dir) {
+  switch (dir) {
+    case "up":
+      return 0;
+    case "right":
+      return 1;
+    case "down":
+      return 2;
+    case "left":
+      return 3;
+  }
+}
