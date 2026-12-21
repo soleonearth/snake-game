@@ -13,9 +13,10 @@ export default class Game {
   canvas;
   /** @type {CanvasRenderingContext2D} */
   ctx;
+  foodsCount = 3;
 
-  /** @type {Vec2} */
-  foodPosition;
+  /** @type {Vec2[]} */
+  foods = [];
 
   /**
    * In milliseconds
@@ -73,7 +74,8 @@ export default class Game {
     this.snakeHeadDirection = "right";
     this.snakeBodyDirection = "right";
 
-    this.#addRandomFood();
+    this.foods = [];
+    this.#addFoods();
   }
 
   start() {
@@ -99,18 +101,31 @@ export default class Game {
     return this.snake.some((part) => part.eql(pos));
   }
 
-  #addRandomFood() {
-    /** @type {Vec2[]} */
-    const availableCells = [];
-    for (let x = 0; x < this.cellsCount; x++) {
-      for (let y = 0; y < this.cellsCount; y++) {
-        const pos = new Vec2(x, y);
-        if (!this.#isInSnake(pos)) availableCells.push(pos);
+  /**
+   * @param {Vec2} pos
+   * @returns {boolean}
+   */
+  #isFood(pos) {
+    return this.foods.some((part) => part.eql(pos));
+  }
+
+  /** @returns {boolean} */
+  #addFoods() {
+    while (this.foods.length < this.foodsCount) {
+      /** @type {Vec2[]} */
+      const availableCells = [];
+      for (let x = 0; x < this.cellsCount; x++) {
+        for (let y = 0; y < this.cellsCount; y++) {
+          const pos = new Vec2(x, y);
+          if (!this.#isInSnake(pos) && !this.#isFood(pos))
+            availableCells.push(pos);
+        }
       }
+      if (availableCells.length === 0) return false;
+      this.foods.push(
+        availableCells[Math.floor(Math.random() * availableCells.length)],
+      );
     }
-    if (availableCells.length === 0) return false;
-    this.foodPosition =
-      availableCells[Math.floor(Math.random() * availableCells.length)];
     return true;
   }
 
@@ -153,11 +168,11 @@ export default class Game {
         this.size,
       );
     }
-    this.#renderSnake();
-    this.#renderFood();
+    this.#drawSnake();
+    this.#drawFoods();
   }
 
-  #renderSnake() {
+  #drawSnake() {
     const ctx = this.ctx;
     for (let i = 0; i < this.snake.length; i++) {
       const part = this.snake[i];
@@ -171,15 +186,17 @@ export default class Game {
     }
   }
 
-  #renderFood() {
-    const ctx = this.ctx;
-    const foodPos = this.#cellPosition(this.foodPosition);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "black";
-    const fontSize = (this.size / this.cellsCount) * 0.7;
-    ctx.font = `${fontSize}px Arial`;
-    ctx.fillText("🍏", foodPos.x, foodPos.y);
+  #drawFoods() {
+    for (const food of this.foods) {
+      const ctx = this.ctx;
+      const foodPos = this.#cellPosition(food);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "black";
+      const fontSize = (this.size / this.cellsCount) * 0.7;
+      ctx.font = `${fontSize}px Arial`;
+      ctx.fillText("🍏", foodPos.x, foodPos.y);
+    }
   }
 
   /**
@@ -212,8 +229,10 @@ export default class Game {
       return;
     }
     this.snake.unshift(newPos);
-    if (newPos.eql(this.foodPosition)) {
-      if (!this.#addRandomFood()) {
+    const foodIdx = this.foods.findIndex((food) => food.eql(newPos));
+    if (foodIdx !== -1) {
+      this.foods.splice(foodIdx, 1);
+      if (!this.#addFoods() && this.foods.length === 0) {
         this.onWin();
       }
       return;
