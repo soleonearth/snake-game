@@ -20,3 +20,7 @@ body {
   aspect-ratio: 1 / 1;
   background-color: white;
 }
+
+#score {
+  margin-bottom: 30px;
+}

@@ -34,11 +34,11 @@ export default class Game {
   /** @type {Direction} */
   snakeBodyDirection;
 
-  onWin = () => {
+  onWin = (_score) => {
     alert("You won! Restarting ...");
     this.reset();
   };
-  onLose = () => {
+  onLose = (_score) => {
     alert("You lost! Restarting ...");
     this.reset();
   };
@@ -230,7 +230,7 @@ export default class Game {
       this.#isInSnake(newPos) &&
       !newPos.eql(this.snake[this.snake.length - 1])
     ) {
-      this.onLose();
+      this.onLose(this.snake.length);
       return;
     }
     if (
@@ -239,7 +239,7 @@ export default class Game {
       newPos.y < 0 ||
       newPos.y >= this.cellsCount
     ) {
-      this.onLose();
+      this.onLose(this.snake.length);
       return;
     }
     this.snake.unshift(newPos);
@@ -247,7 +247,7 @@ export default class Game {
     if (foodIdx !== -1) {
       this.foods.splice(foodIdx, 1);
       if (!this.#addFoods() && this.foods.length === 0) {
-        this.onWin();
+        this.onWin(this.snake.length);
       }
       return;
     }
