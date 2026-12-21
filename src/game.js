@@ -255,7 +255,7 @@ export default class Game {
   }
 
   #attachEventListeners() {
-    document.addEventListener("keydown", (e) => {
+    document.addEventListener("keyup", (e) => {
       if (e.key === "w" || e.key === "ArrowUp") {
         this.#setHeadDirection("up");
       } else if (e.key === "d" || e.key === "ArrowRight") {
